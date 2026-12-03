@@ -1,26 +1,57 @@
-import { Injectable } from '@nestjs/common';
-import { CreateMemberDto } from './dto/create-member.dto';
-import { UpdateMemberDto } from './dto/update-member.dto';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
+/**
+ * Interface Member mendefinisikan struktur data anggota perpustakaan.
+ */
+export interface Member {
+  id: number;
+  name: string;
+  email: string;
+  memberType: 'Reguler' | 'VIP' | string;
+}
+
+/**
+ * MembersService menangani business logic pengelolaan data anggota (in-memory).
+ */
 @Injectable()
 export class MembersService {
-  create(createMemberDto: CreateMemberDto) {
-    return 'This action adds a new member';
+  // Data awal anggota tersimpan di memori
+  private members: Member[] = [
+    {
+      id: 1,
+      name: 'Natalia Chrisna',
+      email: 'natalia@example.com',
+      memberType: 'Reguler',
+    },
+    {
+      id: 2,
+      name: 'Rivi Pratama',
+      email: 'rivi@example.com',
+      memberType: 'VIP',
+    },
+  ];
+
+  // Mengambil seluruh daftar anggota
+  findAll(): Member[] {
+    return this.members;
   }
 
-  findAll() {
-    return `This action returns all members`;
+  // Mencari anggota berdasarkan ID; melempar 404 jika tidak ditemukan
+  findOne(id: number): Member {
+    const member = this.members.find((item) => item.id === id);
+    if (!member) {
+      throw new NotFoundException(`Member dengan id ${id} tidak ditemukan`);
+    }
+    return member;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} member`;
-  }
-
-  update(id: number, updateMemberDto: UpdateMemberDto) {
-    return `This action updates a #${id} member`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} member`;
+  // Mendaftarkan anggota baru
+  create(data: Omit<Member, 'id'>): Member {
+    const newMember: Member = {
+      id: this.members.length + 1,
+      ...data,
+    };
+    this.members.push(newMember);
+    return newMember;
   }
 }
